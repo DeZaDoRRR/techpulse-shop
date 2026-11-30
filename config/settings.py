@@ -7,8 +7,24 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-dev-key-change-me")
-DEBUG = False
-ALLOWED_HOSTS = ["127.0.0.1", "localhost", "0.0.0.0"]
+DEBUG = os.environ.get("DEBUG", "False").lower() in ("true", "1", "yes")
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "ALLOWED_HOSTS",
+        "techpulse-shop.onrender.com,.onrender.com,127.0.0.1,localhost,0.0.0.0",
+    ).split(",")
+    if host.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CSRF_TRUSTED_ORIGINS",
+        "https://techpulse-shop.onrender.com,https://*.onrender.com",
+    ).split(",")
+    if origin.strip()
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
