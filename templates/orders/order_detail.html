@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Замовлення #{{ order.pk }} — TechPulse{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Замовлення #{{ order.pk }}</h1>
+  <span class="badge bg-secondary fs-6">{{ order.get_status_display }}</span>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <p class="mb-1"><strong>Отримувач:</strong> {{ order.full_name }} ({{ order.phone }}, {{ order.email }})</p>
+    <p class="mb-1"><strong>Адреса:</strong> {{ order.city }}, {{ order.street }}, {{ order.postal_code }}</p>
+    {% if order.comment %}
+      <p class="mb-0"><strong>Коментар:</strong> {{ order.comment }}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Товар</th>
+          <th>Ціна</th>
+          <th>Кількість</th>
+          <th>Сума</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.price }} грн</td>
+            <td>{{ item.quantity }}</td>
+            <td class="fw-bold">{{ item.get_total_price }} грн</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer bg-white text-end">
+    {% if order.discount_amount > 0 %}
+      <div class="text-success small">Знижка{% if order.promo_code %} ({{ order.promo_code }}){% endif %}: -{{ order.discount_amount }} грн</div>
+    {% endif %}
+    <div class="fs-5 fw-bold">Разом: {{ order.total_price }} грн</div>
+  </div>
+</div>
+
+{% if order.can_cancel %}
+  <form method="post" action="{% url 'orders:cancel' order.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-danger">Скасувати замовлення</button>
+  </form>
+{% endif %}
+{% endblock %}

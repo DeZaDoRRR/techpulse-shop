@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Головна — TechPulse{% endblock %}
+
+{% block content %}
+<div class="p-4 p-md-5 mb-4 rounded-3 bg-dark text-white shadow-sm">
+  <div class="col-md-8">
+    <h1 class="display-6 fw-bold">Сучасна техніка та гаджети</h1>
+    <p class="lead text-light opacity-75">
+      Швидке оформлення замовлення, актуальні залишки на складі та вигідні промокоди.
+    </p>
+    <a href="{% url 'shop:product_list' %}" class="btn btn-warning fw-semibold">Перейти до каталогу</a>
+  </div>
+</div>
+
+<h2 class="h4 mb-3">Хіти продажів</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 mb-5">
+  {% for product in featured_products %}
+    <div class="col">
+      <div class="card h-100 shadow-sm product-card">
+        {% if product.main_image %}
+          <img src="{{ product.main_image.url }}" class="card-img-top" alt="{{ product.name }}">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height:200px;">Без фото</div>
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <span class="badge bg-secondary align-self-start mb-2">{{ product.category.name }}</span>
+          <h5 class="card-title fs-6">
+            <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a>
+          </h5>
+          <p class="fw-bold fs-5 mt-auto mb-2">{{ product.price }} грн</p>
+          <div class="d-flex gap-2">
+            <a href="{{ product.get_absolute_url }}" class="btn btn-outline-dark btn-sm w-50">Деталі</a>
+            {% if product.stock > 0 %}
+              <form method="post" action="{% url 'cart:add' product.id %}" class="w-50 js-add-to-cart">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-primary btn-sm w-100">У кошик</button>
+              </form>
+            {% else %}
+              <button class="btn btn-secondary btn-sm w-50" disabled>Немає</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><p class="text-muted">Хітів продажів поки немає. Додайте товари в адмін-панелі.</p></div>
+  {% endfor %}
+</div>
+
+<h2 class="h4 mb-3">Новинки каталогу</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
+  {% for product in latest_products %}
+    <div class="col">
+      <div class="card h-100 shadow-sm product-card">
+        {% if product.main_image %}
+          <img src="{{ product.main_image.url }}" class="card-img-top" alt="{{ product.name }}">
+        {% else %}
+          <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height:200px;">Без фото</div>
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <span class="badge bg-light text-dark border align-self-start mb-2">{{ product.category.name }}</span>
+          <h5 class="card-title fs-6">
+            <a href="{{ product.get_absolute_url }}" class="text-decoration-none text-dark">{{ product.name }}</a>
+          </h5>
+          <p class="fw-bold fs-5 mt-auto mb-2">{{ product.price }} грн</p>
+          <a href="{{ product.get_absolute_url }}" class="btn btn-outline-primary btn-sm">Переглянути</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><p class="text-muted">Товарів поки немає.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} — TechPulse{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'shop:home' %}">Головна</a></li>
+    <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+    <li class="breadcrumb-item active">{{ product.name }}</li>
+  </ol>
+</nav>
+
+<div class="card shadow-sm mb-4">
+  <div class="row g-0">
+    <div class="col-md-5 p-3 bg-white text-center">
+      {% if product.main_image %}
+        <img src="{{ product.main_image.url }}" class="img-fluid rounded" style="max-height:320px; object-fit:contain;" alt="{{ product.name }}">
+      {% else %}
+        <div class="d-flex align-items-center justify-content-center bg-light text-muted rounded" style="height:280px;">Фото відсутнє</div>
+      {% endif %}
+
+      {% if product.images.all %}
+        <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+          {% for img in product.images.all %}
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="img-thumbnail" style="width:64px; height:64px; object-fit:cover;">
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="col-md-7">
+      <div class="card-body">
+        <span class="badge bg-secondary mb-2">{{ product.category.name }}</span>
+        <h1 class="h3 card-title">{{ product.name }}</h1>
+        <p class="fs-3 fw-bold text-primary my-3">{{ product.price }} грн</p>
+
+        <p class="mb-3">
+          {% if product.stock > 0 %}
+            <span class="badge bg-success">В наявності: {{ product.stock }} шт.</span>
+          {% else %}
+            <span class="badge bg-danger">Немає в наявності</span>
+          {% endif %}
+        </p>
+
+        {% if product.stock > 0 %}
+          <form method="post" action="{% url 'cart:add' product.id %}" class="d-flex gap-2 align-items-center mb-4 js-add-to-cart">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:90px;">
+            <button type="submit" class="btn btn-primary">Додати до кошика</button>
+          </form>
+        {% endif %}
+
+        <h2 class="h6 fw-bold">Опис товару</h2>
+        <p class="text-secondary">{{ product.description|default:"Опис відсутній."|linebreaksbr }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if related_products %}
+  <h2 class="h5 mb-3">Схожі товари</h2>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
+    {% for rel in related_products %}
+      <div class="col">
+        <div class="card h-100 shadow-sm product-card">
+          {% if rel.main_image %}
+            <img src="{{ rel.main_image.url }}" class="card-img-top" style="height:140px;" alt="{{ rel.name }}">
+          {% endif %}
+          <div class="card-body">
+            <h6 class="card-title"><a href="{{ rel.get_absolute_url }}" class="text-decoration-none text-dark">{{ rel.name }}</a></h6>
+            <p class="fw-bold mb-0">{{ rel.price }} грн</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

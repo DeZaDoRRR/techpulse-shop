@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Оформлення замовлення — TechPulse{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Оформлення замовлення</h1>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-success w-100 fw-semibold">Підтвердити замовлення</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Ваше замовлення</div>
+      <ul class="list-group list-group-flush">
+        {% for item in items %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">{{ item.product.name }}</div>
+              <small class="text-muted">{{ item.quantity }} × {{ item.price }} грн</small>
+            </div>
+            <span class="fw-semibold">{{ item.total_price }} грн</span>
+          </li>
+        {% endfor %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>Підсумок</span>
+          <span>{{ cart.get_subtotal }} грн</span>
+        </li>
+        {% if cart.get_discount_amount > 0 %}
+          <li class="list-group-item d-flex justify-content-between text-success">
+            <span>Знижка</span>
+            <span>-{{ cart.get_discount_amount }} грн</span>
+          </li>
+        {% endif %}
+        <li class="list-group-item d-flex justify-content-between fw-bold fs-5">
+          <span>Разом</span>
+          <span>{{ cart.get_total_price }} грн</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

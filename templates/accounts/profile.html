@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Особистий кабінет — TechPulse{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Особистий кабінет</h1>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-bold">Дані користувача та адреса доставки</div>
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <h2 class="h6 fw-bold mb-2">Контактні дані</h2>
+      {{ user_form.as_p }}
+      <hr>
+      <h2 class="h6 fw-bold mb-2">Адреса за замовчуванням</h2>
+      {{ profile_form.as_p }}
+      <button type="submit" class="btn btn-primary">Зберегти зміни</button>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">Історія замовлень</div>
+  <div class="card-body">
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Дата</th>
+              <th>Статус</th>
+              <th>Сума</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>#{{ order.pk }}</td>
+                <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                <td><span class="badge bg-secondary">{{ order.get_status_display }}</span></td>
+                <td class="fw-bold">{{ order.total_price }} грн</td>
+                <td class="text-end">
+                  <a href="{% url 'orders:detail' order.pk %}" class="btn btn-sm btn-outline-dark">Деталі</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">У вас поки немає замовлень.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

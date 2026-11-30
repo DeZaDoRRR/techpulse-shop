@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Кошик — TechPulse{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Кошик покупок</h1>
+
+{% if cart %}
+  <div class="card shadow-sm mb-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Товар</th>
+            <th>Ціна</th>
+            <th style="width:170px;">Кількість</th>
+            <th>Разом</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart %}
+            <tr>
+              <td>
+                <a href="{{ item.product.get_absolute_url }}" class="fw-semibold text-decoration-none text-dark">
+                  {{ item.product.name }}
+                </a>
+                <div class="small text-muted">На складі: {{ item.product.stock }} шт.</div>
+              </td>
+              <td>{{ item.price }} грн</td>
+              <td>
+                <form method="post" action="{% url 'cart:add' item.product.id %}" class="d-flex gap-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="override_quantity" value="true">
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="form-control form-control-sm" style="width:70px;">
+                  <button type="submit" class="btn btn-sm btn-outline-primary">Ок</button>
+                </form>
+              </td>
+              <td class="fw-bold">{{ item.total_price }} грн</td>
+              <td class="text-end">
+                <form method="post" action="{% url 'cart:remove' item.product.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Видалити</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h6 fw-bold mb-3">Промокод</h2>
+          <form method="post" action="{% url 'cart:apply_promo' %}" class="d-flex gap-2">
+            {% csrf_token %}
+            <input type="text" name="code" class="form-control" placeholder="Введіть промокод" value="{{ cart.promo_code.code|default:'' }}">
+            <button type="submit" class="btn btn-outline-dark">Застосувати</button>
+          </form>
+          {% if cart.promo_code %}
+            <div class="small text-success mt-2">
+              Активний промокод: <strong>{{ cart.promo_code.code }}</strong> (-{{ cart.promo_code.discount_percent }}%)
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span>Товари:</span>
+            <span>{{ cart.get_subtotal }} грн</span>
+          </div>
+          {% if cart.get_discount_amount > 0 %}
+            <div class="d-flex justify-content-between text-success mb-2">
+              <span>Знижка:</span>
+              <span>-{{ cart.get_discount_amount }} грн</span>
+            </div>
+          {% endif %}
+          <hr>
+          <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+            <span>До сплати:</span>
+            <span>{{ cart.get_total_price }} грн</span>
+          </div>
+          <a href="{% url 'orders:checkout' %}" class="btn btn-success w-100 fw-semibold">Оформити замовлення</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-info">
+    Ваш кошик порожній. <a href="{% url 'shop:product_list' %}">Перейти до каталогу</a>.
+  </div>
+{% endif %}
+{% endblock %}
